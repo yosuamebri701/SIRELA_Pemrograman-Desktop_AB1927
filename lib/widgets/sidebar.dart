@@ -101,38 +101,38 @@ class AppSidebar extends StatelessWidget {
               ),
             );
           }),
-          const Spacer(),
-          Container(
-            margin: const EdgeInsets.all(14),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Row(
-                  children: [
-                    Icon(Icons.storage_rounded, size: 14, color: AppColors.accentGreen),
-                    SizedBox(width: 6),
-                    Text('PENYIMPANAN LOKAL',
-                        style: TextStyle(
-                            fontSize: 10.5,
-                            color: AppColors.accentGreen,
-                            fontWeight: FontWeight.w600)),
-                  ],
-                ),
-                SizedBox(height: 6),
-                Text('Backup Otomatis: Hari ini 08:00 WIB',
-                    style: TextStyle(color: Colors.white54, fontSize: 10.5)),
-                SizedBox(height: 2),
-                Text('SQLite Internal · v1.0.0',
-                    style: TextStyle(color: Colors.white54, fontSize: 10.5)),
-              ],
-            ),
-          ),
+          // const Spacer(),
+          // Container(
+          //   margin: const EdgeInsets.all(14),
+          //   padding: const EdgeInsets.all(12),
+          //   decoration: BoxDecoration(
+          //     color: Colors.white.withValues(alpha: 0.06),
+          //     borderRadius: BorderRadius.circular(12),
+          //     border: Border.all(color: Colors.white24),
+          //   ),
+          //   child: Column(
+          //     crossAxisAlignment: CrossAxisAlignment.start,
+          //     children: const [
+          //       Row(
+          //         children: [
+          //           Icon(Icons.storage_rounded, size: 14, color: AppColors.accentGreen),
+          //           SizedBox(width: 6),
+          //           Text('PENYIMPANAN LOKAL',
+          //               style: TextStyle(
+          //                   fontSize: 10.5,
+          //                   color: AppColors.accentGreen,
+          //                   fontWeight: FontWeight.w600)),
+          //         ],
+          //       ),
+          //       SizedBox(height: 6),
+          //       Text('Backup Otomatis: Hari ini 08:00 WIB',
+          //           style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+          //       SizedBox(height: 2),
+          //       Text('SQLite Internal · v1.0.0',
+          //           style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );

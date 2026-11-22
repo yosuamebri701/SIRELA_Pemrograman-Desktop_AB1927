@@ -69,39 +69,43 @@ class _KelasListScreenState extends State<KelasListScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              headingRowColor: WidgetStateProperty.all(AppColors.background),
-              columns: const [
-                DataColumn(label: Text('ID')),
-                DataColumn(label: Text('Nama Kelas')),
-                DataColumn(label: Text('Mapel')),
-                DataColumn(label: Text('Tingkat')),
-                DataColumn(label: Text('Relawan Pengajar')),
-                DataColumn(label: Text('Aksi')),
-              ],
-              rows: list.map((k) {
-                return DataRow(cells: [
-                  DataCell(Text(k.id)),
-                  DataCell(Text(k.namaKelas)),
-                  DataCell(Text(k.mapel)),
-                  DataCell(Text(k.tingkat)),
-                  DataCell(Text(data.relawanNamaById(k.relawanId))),
-                  DataCell(Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
-                        onPressed: () => _openForm(existing: k),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.accentRed),
-                        onPressed: () => _confirmDelete(k),
-                      ),
-                    ],
-                  )),
-                ]);
-              }).toList(),
+          Expanded(
+            child: SingleChildScrollView(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  headingRowColor: WidgetStateProperty.all(AppColors.background),
+                  columns: const [
+                    DataColumn(label: Text('ID')),
+                    DataColumn(label: Text('Nama Kelas')),
+                    DataColumn(label: Text('Mapel')),
+                    DataColumn(label: Text('Tingkat')),
+                    DataColumn(label: Text('Wali Kelas')),
+                    DataColumn(label: Text('Aksi')),
+                  ],
+                  rows: list.map((k) {
+                    return DataRow(cells: [
+                      DataCell(Text(k.id)),
+                      DataCell(Text(k.namaKelas)),
+                      DataCell(Text(k.mapel)),
+                      DataCell(Text(k.tingkat)),
+                      DataCell(Text(data.relawanNamaById(k.relawanId))),
+                      DataCell(Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
+                            onPressed: () => _openForm(existing: k),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.accentRed),
+                            onPressed: () => _confirmDelete(k),
+                          ),
+                        ],
+                      )),
+                    ]);
+                  }).toList(),
+                ),
+              ),
             ),
           ),
           if (list.isEmpty)

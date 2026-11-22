@@ -9,6 +9,8 @@ import '../master_data/relawan/relawan_list_screen.dart';
 import '../master_data/siswa/siswa_list_screen.dart';
 import '../master_data/kelas/kelas_list_screen.dart';
 import '../profile/profile_screen.dart';
+import '../donasi/donasi_list_screen.dart';
+import '../donasi/donasi_laporan_screen.dart';
 
 class _MenuEntry {
   final IconData icon;
@@ -52,6 +54,18 @@ class _DashboardShellState extends State<DashboardShell> {
       label: 'Data Siswa & Kelas',
       allowedRoles: const [UserRole.koordinator],
       builder: (_) => const SiswaKelasTabScreen(),
+    ),
+    _MenuEntry(
+      icon: Icons.volunteer_activism_rounded,
+      label: 'Donasi & Kas',
+      allowedRoles: const [UserRole.koordinator, UserRole.bendahara],
+      builder: (_) => const DonasiListScreen(),
+    ),
+    _MenuEntry(
+      icon: Icons.insert_chart_outlined_rounded,
+      label: 'Laporan Donasi',
+      allowedRoles: const [UserRole.koordinator, UserRole.bendahara],
+      builder: (_) => const DonasiLaporanScreen(),
     ),
     _MenuEntry(
       icon: Icons.person_rounded,

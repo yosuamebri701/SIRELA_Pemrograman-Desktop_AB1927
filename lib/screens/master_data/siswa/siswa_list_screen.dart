@@ -69,43 +69,47 @@ class _SiswaListScreenState extends State<SiswaListScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              headingRowColor: WidgetStateProperty.all(AppColors.background),
-              columns: const [
-                DataColumn(label: Text('ID')),
-                DataColumn(label: Text('Nama')),
-                DataColumn(label: Text('NIS')),
-                DataColumn(label: Text('Kelas')),
-                DataColumn(label: Text('Orang Tua')),
-                DataColumn(label: Text('No. HP')),
-                DataColumn(label: Text('Aksi')),
-              ],
-              rows: list.map((s) {
-                final kelasMatch = data.kelasList.where((k) => k.id == s.kelasId);
-                final kelasNama = kelasMatch.isEmpty ? '-' : kelasMatch.first.namaKelas;
-                return DataRow(cells: [
-                  DataCell(Text(s.id)),
-                  DataCell(Text(s.nama)),
-                  DataCell(Text(s.nis)),
-                  DataCell(Text(kelasNama)),
-                  DataCell(Text(s.namaOrtu)),
-                  DataCell(Text(s.noHp)),
-                  DataCell(Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
-                        onPressed: () => _openForm(existing: s),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.accentRed),
-                        onPressed: () => _confirmDelete(s),
-                      ),
-                    ],
-                  )),
-                ]);
-              }).toList(),
+          Expanded(
+            child: SingleChildScrollView(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  headingRowColor: WidgetStateProperty.all(AppColors.background),
+                  columns: const [
+                    DataColumn(label: Text('ID')),
+                    DataColumn(label: Text('Nama')),
+                    DataColumn(label: Text('NIS')),
+                    DataColumn(label: Text('Kelas')),
+                    DataColumn(label: Text('Orang Tua')),
+                    DataColumn(label: Text('No. HP')),
+                    DataColumn(label: Text('Aksi')),
+                  ],
+                  rows: list.map((s) {
+                    final kelasMatch = data.kelasList.where((k) => k.id == s.kelasId);
+                    final kelasNama = kelasMatch.isEmpty ? '-' : kelasMatch.first.namaKelas;
+                    return DataRow(cells: [
+                      DataCell(Text(s.id)),
+                      DataCell(Text(s.nama)),
+                      DataCell(Text(s.nis)),
+                      DataCell(Text(kelasNama)),
+                      DataCell(Text(s.namaOrtu)),
+                      DataCell(Text(s.noHp)),
+                      DataCell(Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
+                            onPressed: () => _openForm(existing: s),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.accentRed),
+                            onPressed: () => _confirmDelete(s),
+                          ),
+                        ],
+                      )),
+                    ]);
+                  }).toList(),
+                ),
+              ),
             ),
           ),
           if (list.isEmpty)

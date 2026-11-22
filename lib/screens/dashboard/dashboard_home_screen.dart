@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../data/app_data.dart';
 import '../../models/user_model.dart';
+import '../../models/donasi_model.dart';
+import '../donasi/donasi_form_screen.dart';
+import '../../widgets/donasi_charts.dart';
 
 class _JadwalHariIni {
   final String jam;
@@ -41,13 +44,6 @@ class _PresensiAktif {
     required this.alfa,
     this.catatan,
   });
-}
-
-class _DonasiMenunggu {
-  final String nama;
-  final String detail;
-  final String jenis;
-  const _DonasiMenunggu({required this.nama, required this.detail, required this.jenis});
 }
 
 final List<_JadwalHariIni> _mockJadwal = [
@@ -95,16 +91,7 @@ const List<_PresensiAktif> _mockPresensi = [
   ),
 ];
 
-final List<_DonasiMenunggu> _mockDonasiAwal = [
-  const _DonasiMenunggu(nama: 'H. Hendra Wijaya', detail: 'Rp 2.500.000 - BCA - Ref: TRF-88910', jenis: 'Tunai'),
-  const _DonasiMenunggu(nama: 'Komunitas Buku Kita', detail: '50 Paket Modul Belajar SD', jenis: 'Barang'),
-];
-
 const List<String> _mitraList = ['PT Semen Bersama (CSR)', 'Yayasan Lentera Hati', 'Alumni Kampus 2018'];
-
-const List<String> _trenBulan = ['Des 24', 'Jan 25', 'Feb 25', 'Mar 25', 'Apr 25', 'Mei 25'];
-const List<double> _trenMasuk = [9.2, 11.4, 10.8, 14.1, 15.9, 18.4];
-const List<double> _trenKeluar = [5.1, 6.0, 5.6, 7.2, 7.8, 8.0];
 
 class DashboardHomeScreen extends StatefulWidget {
   const DashboardHomeScreen({super.key});
@@ -114,19 +101,23 @@ class DashboardHomeScreen extends StatefulWidget {
 }
 
 class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
-  late List<_DonasiMenunggu> _antrianDonasi = List.of(_mockDonasiAwal);
+  /// Antrean donasi yang masih Menunggu, diambil dari data asli.
+  List<DonasiModel> get _antrianDonasi =>
+      AppData.instance.donasiList.where((d) => d.menunggu).toList();
 
-  void _verifikasiDonasi(_DonasiMenunggu d) {
-    setState(() => _antrianDonasi.remove(d));
+  void _verifikasiDonasi(DonasiModel d) {
+    AppData.instance.verifikasiDonasi(d.id, true);
+    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Donasi dari ${d.nama} berhasil diverifikasi (simulasi).')),
+      SnackBar(content: Text('Donasi dari ${d.donatur} berhasil diverifikasi.')),
     );
   }
 
-  void _tolakDonasi(_DonasiMenunggu d) {
-    setState(() => _antrianDonasi.remove(d));
+  void _tolakDonasi(DonasiModel d) {
+    AppData.instance.verifikasiDonasi(d.id, false);
+    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Donasi dari ${d.nama} ditolak (simulasi).')),
+      SnackBar(content: Text('Donasi dari ${d.donatur} ditolak.')),
     );
   }
 
@@ -166,21 +157,22 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
   Widget _buildHeader(BuildContext context, UserModel? user, UserRole? role) {
     final actions = <Widget>[];
     if (role == UserRole.koordinator) {
-      actions.add(_actionButton('Jadwalkan Kelas', Icons.event_available_rounded, () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Buka form jadwal baru (akan tersedia di modul Relawan & Jadwal).')),
-        );
-      }));
+      // actions.add(_actionButton('Jadwalkan Kelas', Icons.event_available_rounded, () {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     const SnackBar(content: Text('Buka form jadwal baru (akan tersedia di modul Relawan & Jadwal).')),
+      //   );
+      // }));
       actions.add(_actionButton('Ekspor Bulanan', Icons.ios_share_rounded, () {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Mengekspor ringkasan bulanan (simulasi).')),
         );
-      }, outlined: true));
+     }, outlined: true));
     } else if (role == UserRole.bendahara) {
       actions.add(_actionButton('Catat Donasi', Icons.volunteer_activism_rounded, () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Buka form donasi baru (akan tersedia di modul Donasi & Keuangan).')),
-        );
+        showDialog(
+          context: context,
+          builder: (_) => const DonasiFormScreen(),
+        ).then((_) => setState(() {}));
       }));
       actions.add(_actionButton('Ekspor Laporan', Icons.ios_share_rounded, () {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -237,9 +229,9 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
 
     if (role == UserRole.bendahara) {
       stats = [
-        _StatData('Donasi Masuk (Bulan Ini)', 'Rp 18.450.000', Icons.payments_rounded, AppColors.accentGreen, '+12.4% vs Apr'),
-        _StatData('Donasi Barang Fisik', '142 Paket', Icons.inventory_2_rounded, AppColors.accentOrange, '98% Disalurkan'),
-        _StatData('Saldo Kas Bimbel', 'Rp 42.890.500', Icons.account_balance_wallet_rounded, AppColors.primary, '6.4 bln cukup'),
+        _StatData('Donasi Masuk (Bulan Ini)', formatRupiah(data.totalDonasiTunaiBulanIni), Icons.payments_rounded, AppColors.accentGreen, 'Terverifikasi'),
+        _StatData('Donasi Barang Fisik', '${data.totalDonasiBarang} Unit', Icons.inventory_2_rounded, AppColors.accentOrange, 'Terverifikasi'),
+_StatData('Total Donasi Tunai', formatRupiah(data.totalDonasiTunai), Icons.account_balance_wallet_rounded, AppColors.primary, 'Total tunai'),
         _StatData('Menunggu Verifikasi', '${_antrianDonasi.length} Donasi', Icons.pending_actions_rounded, AppColors.accentRed, 'Perlu ditindak'),
       ];
     } else if (role == UserRole.relawan) {
@@ -257,8 +249,8 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
         _StatData('Relawan Aktif', '${data.relawanList.length} Orang', Icons.groups_rounded, AppColors.primary, '+6 bulan ini'),
         _StatData('Total Siswa Binaan', '${data.siswaList.length} Anak', Icons.school_rounded, AppColors.accentOrange,
             '${data.kelasList.length} Rombel Aktif'),
-        _StatData('Donasi Masuk (Bulan Ini)', 'Rp 18.450.000', Icons.payments_rounded, AppColors.accentGreen, '+12.4% vs Apr'),
-        _StatData('Donasi Barang Fisik', '142 Paket', Icons.inventory_2_rounded, AppColors.accentOrange, '98% Disalurkan'),
+        _StatData('Donasi Masuk (Bulan Ini)', formatRupiah(data.totalDonasiTunaiBulanIni), Icons.payments_rounded, AppColors.accentGreen, 'Terverifikasi'),
+        _StatData('Donasi Barang Fisik', '${data.totalDonasiBarang} Unit', Icons.inventory_2_rounded, AppColors.accentOrange, 'Terverifikasi'),
       ];
     }
 
@@ -315,30 +307,29 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
   Widget _buildLeftColumn(UserRole? role, UserModel? user) {
     if (role == UserRole.bendahara) {
       return _card(
-        title: 'Tren Arus Donasi & Biaya Operasional',
-        subtitle: 'Perbandingan donasi terverifikasi vs pengeluaran operasional bulanan.',
+        title: 'Tren Donasi Tunai Bulanan',
+        subtitle: 'Donasi tunai terverifikasi selama 6 bulan terakhir.',
         icon: Icons.show_chart_rounded,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: const [
-                _LegendDot(color: AppColors.primary, label: 'Donasi Masuk'),
-                SizedBox(width: 14),
-                _LegendDot(color: AppColors.accentOrange, label: 'Pengeluaran Operasional'),
+                _LegendDot(color: AppColors.primary, label: 'Donasi Tunai Terverifikasi'),
               ],
             ),
             const SizedBox(height: 16),
-            _simpleBarChart(),
+            DonasiBarChart(data: AppData.instance.donasiTunaiPerBulan()),
             const SizedBox(height: 14),
             const Divider(),
             const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Text('Saldo Kas Bimbel Terkini: Rp 42.890.500', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                Text('Rasio Kecukupan: 6.4 Bulan Operasional',
-                    style: TextStyle(fontSize: 12, color: AppColors.accentGreen, fontWeight: FontWeight.w600)),
+              children: [
+                Text('Saldo Kas Bimbel Terkini: ${formatRupiah(AppData.instance.totalDonasiTunai)}',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                const Text('Belum dikurangi penyaluran dana',
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
           ],
@@ -453,53 +444,6 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
     );
   }
 
-  Widget _simpleBarChart() {
-    final maxVal = 20.0;
-    return SizedBox(
-      height: 150,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: List.generate(_trenBulan.length, (i) {
-          final isLast = i == _trenBulan.length - 1;
-          return Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (isLast) Text('Rp ${_trenMasuk[i]}jt', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Container(
-                      width: 10,
-                      height: (_trenMasuk[i] / maxVal) * 110,
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        color: isLast ? AppColors.primary : AppColors.primary.withValues(alpha: 0.7),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                      ),
-                    ),
-                    Container(
-                      width: 10,
-                      height: (_trenKeluar[i] / maxVal) * 110,
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentOrange.withValues(alpha: isLast ? 1 : 0.7),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(_trenBulan[i], style: const TextStyle(fontSize: 9.5, color: AppColors.textMuted)),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
   Widget _buildRightColumn(UserRole? role, UserModel? user) {
     if (role == UserRole.bendahara) {
       return Column(
@@ -551,10 +495,10 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
           icon: Icons.payments_outlined,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              _KeyValueRow(label: 'Total Masuk', value: 'Rp 18.450.000'),
-              _KeyValueRow(label: 'Donasi Barang', value: '142 Paket'),
-              _KeyValueRow(label: 'Menunggu Verifikasi', value: '2 Donasi'),
+            children: [
+              _KeyValueRow(label: 'Total Masuk', value: formatRupiah(AppData.instance.totalDonasiTunaiBulanIni)),
+              _KeyValueRow(label: 'Donasi Barang', value: '${AppData.instance.totalDonasiBarang} Unit'),
+              _KeyValueRow(label: 'Menunggu Verifikasi', value: '${AppData.instance.jumlahDonasiMenunggu} Donasi'),
             ],
           ),
         ),
@@ -562,7 +506,7 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
     );
   }
 
-  Widget _donasiTile(_DonasiMenunggu d) {
+  Widget _donasiTile(DonasiModel d) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -572,7 +516,7 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(d.nama, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+Expanded(child: Text(d.donatur, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
@@ -588,7 +532,12 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(d.detail, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(
+            d.jenis == 'Tunai'
+                ? '${formatRupiah(d.nominal)} - ${d.keterangan}'
+                : '${d.jumlahBarang} unit - ${d.keterangan}',
+            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 10),
           Row(
             children: [

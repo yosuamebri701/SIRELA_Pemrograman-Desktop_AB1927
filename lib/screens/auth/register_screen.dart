@@ -3,6 +3,7 @@ import '../../theme/app_theme.dart';
 import '../../data/app_data.dart';
 import '../../models/user_model.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../models/relawan_model.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -66,10 +67,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _goNext() {
     setState(() => _errorText = null);
     if (_currentStep == 0) {
-      if (_namaController.text.trim().isEmpty || _nikController.text.trim().isEmpty) {
+      if (_namaController.text.trim().isEmpty ||
+          _nikController.text.trim().isEmpty) {
         setState(() => _errorText = 'Nama lengkap dan NIK wajib diisi.');
         return;
       }
+
+    if (AppData.instance.nikTerpakai(_nikController.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('NIK sudah terdaftar.')),
+      );
+      return;
+    }
+
     }
     if (_currentStep < 2) {
       setState(() => _currentStep++);
@@ -92,6 +102,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _errorText = 'Username dan kata sandi wajib diisi.');
       return;
     }
+    if (AppData.instance.usernameTerpakai(_usernameController.text.trim())) {
+      setState(() => _errorText = 'Username sudah dipakai.');
+      return;
+    }
     if (_passwordController.text != _confirmPasswordController.text) {
       setState(() => _errorText = 'Konfirmasi kata sandi tidak sesuai.');
       return;
@@ -101,9 +115,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
+    final newId = 'REL-${DateTime.now().millisecondsSinceEpoch}';
+
     AppData.instance.registerAccount(
       UserModel(
-        id: 'REL-${DateTime.now().millisecondsSinceEpoch}',
+        id: newId,
         username: _usernameController.text.trim(),
         password: _passwordController.text,
         namaLengkap: _namaController.text.trim(),
@@ -118,6 +134,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
         terverifikasi: false,
       ),
     );
+
+    // Pendaftar dengan peran Pengajar otomatis masuk ke daftar relawan
+    // dengan status "Menunggu Berkas KTP" sampai Koordinator memverifikasi.
+    if (_selectedRole == UserRole.relawan) {
+      AppData.instance.addRelawan(
+        RelawanModel(
+          id: newId,
+          nama: _namaController.text.trim(),
+          nik: _nikController.text.trim(),
+          jenisKelamin: _jenisKelamin,
+          noWhatsapp: _whatsappController.text.trim(),
+          mataPelajaran: _peminatan.join(', '),
+          domisili: _alamatController.text.trim(),
+          akun: _usernameController.text.trim(),
+          statusAktif: 'Nonaktif',
+          statusVerifikasi: 'Menunggu',
+        ),
+      );
+    }
 
     showDialog(
       context: context,
@@ -191,11 +226,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Pendaftaran Pengurus & Relawan Baru',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 SizedBox(height: 2),
                 Text(
                   'Lengkapi data terstruktur untuk membuat akun akses lokal sistem bimbingan belajar gratis SIRELA.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style:
+                      TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -225,13 +262,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 CircleAvatar(
                   radius: 13,
-                  backgroundColor: active || done ? AppColors.primary : AppColors.border,
+                  backgroundColor:
+                      active || done ? AppColors.primary : AppColors.border,
                   child: done
                       ? const Icon(Icons.check, size: 15, color: Colors.white)
                       : Text('${i + 1}',
                           style: TextStyle(
                               fontSize: 12,
-                              color: active ? Colors.white : AppColors.textSecondary)),
+                              color: active
+                                  ? Colors.white
+                                  : AppColors.textSecondary)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -244,7 +284,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               fontWeight: FontWeight.w600,
                               color: AppColors.textMuted)),
                       Text(_stepLabels[i],
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                          style: const TextStyle(
+                              fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -259,7 +300,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _buildStepContent() {
     switch (_currentStep) {
       case 0:
-        return Column(children: [_buildRoleSection(), const SizedBox(height: 16), _buildIdentitySection()]);
+        return Column(children: [
+          _buildRoleSection(),
+          const SizedBox(height: 16),
+          _buildIdentitySection()
+        ]);
       case 1:
         return _buildContactSection();
       default:
@@ -269,12 +314,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _buildRoleSection() {
     final roles = [
-      (UserRole.relawan, Icons.school_rounded, 'Relawan Pengajar',
-          'Hak akses presensi kelas, pencatatan capaian siswa, jadwal mengajar pribadi & modul ajar.', 'Akses Lapangan'),
-      (UserRole.koordinator, Icons.groups_rounded, 'Koordinator Bimbel',
-          'Kelola master relawan, jadwal rombel, deteksi bentrok mengajar & validasi KTP relawan baru.', 'Akses Manajerial'),
-      (UserRole.bendahara, Icons.badge_rounded, 'Bendahara Program',
-          'Pencatatan kas donasi tunai, log bantuan sembako/buku, laporan audit berkala & transparansi.', 'Akses Kas & Donasi'),
+      (
+        UserRole.relawan,
+        Icons.school_rounded,
+        'Relawan Pengajar',
+        'Hak akses presensi kelas, pencatatan capaian siswa, jadwal mengajar pribadi & modul ajar.',
+        'Akses Lapangan'
+      ),
+      (
+        UserRole.koordinator,
+        Icons.groups_rounded,
+        'Koordinator Bimbel',
+        'Kelola master relawan, jadwal rombel, deteksi bentrok mengajar & validasi KTP relawan baru.',
+        'Akses Manajerial'
+      ),
+      (
+        UserRole.bendahara,
+        Icons.badge_rounded,
+        'Bendahara Program',
+        'Pencatatan kas donasi tunai, log bantuan sembako/buku, laporan audit berkala & transparansi.',
+        'Akses Kas & Donasi'
+      ),
     ];
 
     return _card(
@@ -283,14 +343,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           Row(
             children: const [
-              Icon(Icons.assignment_ind_outlined, size: 18, color: AppColors.primary),
+              Icon(Icons.assignment_ind_outlined,
+                  size: 18, color: AppColors.primary),
               SizedBox(width: 8),
               Text('1. Pilihan Peran & Hak Akses',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ],
           ),
           const SizedBox(height: 4),
-          const Text('Pilih satu penugasan operasional utama pada program bimbel komunitas.',
+          const Text(
+              'Pilih satu penugasan operasional utama pada program bimbel komunitas.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 14),
           LayoutBuilder(builder: (context, constraints) {
@@ -301,17 +363,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: roles.map((r) {
                 final selected = _selectedRole == r.$1;
                 return SizedBox(
-                  width: isWide ? (constraints.maxWidth - 24) / 3 : constraints.maxWidth,
+                  width: isWide
+                      ? (constraints.maxWidth - 24) / 3
+                      : constraints.maxWidth,
                   child: InkWell(
                     onTap: () => setState(() => _selectedRole = r.$1),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.primaryLight : AppColors.background,
+                        color: selected
+                            ? AppColors.primaryLight
+                            : AppColors.background,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: selected ? AppColors.primary : AppColors.border,
+                            color:
+                                selected ? AppColors.primary : AppColors.border,
                             width: selected ? 1.5 : 1),
                       ),
                       child: Column(
@@ -319,14 +386,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         children: [
                           Icon(r.$2, color: AppColors.primary),
                           const SizedBox(height: 8),
-                          Text(r.$3, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                          Text(r.$3,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 13)),
                           const SizedBox(height: 4),
                           Text(r.$4,
-                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.3)),
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                  height: 1.3)),
                           const SizedBox(height: 8),
                           Text('• ${r.$5}',
                               style: const TextStyle(
-                                  fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                                  fontSize: 11,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600)),
                         ],
                       ),
                     ),
@@ -356,9 +430,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: CustomTextField(label: 'Nama Lengkap *', controller: _namaController, hint: 'Contoh: Rahmadaniar Fauzi, S.Pd.')),
+              Expanded(
+                  child: CustomTextField(
+                      label: 'Nama Lengkap *',
+                      controller: _namaController,
+                      hint: 'Contoh: Rahmadaniar Fauzi, S.Pd.')),
               const SizedBox(width: 12),
-              Expanded(child: CustomTextField(label: 'NIK / No. KTP Relawan *', controller: _nikController, hint: '3201xxxxxxxxxxxx', keyboardType: TextInputType.number)),
+              Expanded(
+                  child: CustomTextField(
+                      label: 'NIK / No. KTP Relawan *',
+                      controller: _nikController,
+                      hint: '3201xxxxxxxxxxxx',
+                      keyboardType: TextInputType.number)),
             ],
           ),
           const SizedBox(height: 14),
@@ -369,7 +452,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Jenis Kelamin *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    const Text('Jenis Kelamin *',
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -387,7 +472,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: 'Tanggal Lahir *',
                   controller: _tglLahirController,
                   hint: '01/01/2000',
-                  prefixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+                  prefixIcon:
+                      const Icon(Icons.calendar_today_outlined, size: 18),
                 ),
               ),
             ],
@@ -396,9 +482,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           CustomTextField(
               label: 'Alamat Domisili / Kecamatan Saat Ini *',
               controller: _alamatController,
-              hint: 'Contoh: Jl. Sukamaju No. 14, RT 03/RW 05, Kec. Babakan Ciparay, Bandung'),
+              hint:
+                  'Contoh: Jl. Sukamaju No. 14, RT 03/RW 05, Kec. Babakan Ciparay, Bandung'),
           const SizedBox(height: 14),
-          const Text('Peminatan Mata Pelajaran Bimbel (Bisa pilih lebih dari satu)',
+          const Text(
+              'Peminatan Mata Pelajaran Bimbel (Bisa pilih lebih dari satu)',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
@@ -409,7 +497,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               return FilterChip(
                 label: Text(m, style: const TextStyle(fontSize: 12)),
                 selected: selected,
-                onSelected: (v) => setState(() => v ? _peminatan.add(m) : _peminatan.remove(m)),
+                onSelected: (v) => setState(
+                    () => v ? _peminatan.add(m) : _peminatan.remove(m)),
                 selectedColor: AppColors.primaryLight,
                 checkmarkColor: AppColors.primary,
                 backgroundColor: AppColors.background,
@@ -432,14 +521,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
           decoration: BoxDecoration(
             color: selected ? AppColors.primaryLight : AppColors.background,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+            border: Border.all(
+                color: selected ? AppColors.primary : AppColors.border),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: selected ? AppColors.primary : AppColors.textSecondary),
+              Icon(icon,
+                  size: 16,
+                  color:
+                      selected ? AppColors.primary : AppColors.textSecondary),
               const SizedBox(width: 6),
-              Text(label, style: TextStyle(fontSize: 12.5, color: selected ? AppColors.primary : AppColors.textSecondary)),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary)),
             ],
           ),
         ),
@@ -454,21 +552,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           Row(
             children: const [
-              Icon(Icons.contact_mail_outlined, size: 18, color: AppColors.primary),
+              Icon(Icons.contact_mail_outlined,
+                  size: 18, color: AppColors.primary),
               SizedBox(width: 8),
               Text('3. Kontak WhatsApp & Berkas Identitas',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ],
           ),
           const SizedBox(height: 4),
-          const Text('Diperlukan untuk koordinasi rombongan belajar dan arsip pengurus offline.',
+          const Text(
+              'Diperlukan untuk koordinasi rombongan belajar dan arsip pengurus offline.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: CustomTextField(label: 'Nomor WhatsApp Aktif *', controller: _whatsappController, hint: 'Contoh: 081234567890', keyboardType: TextInputType.phone)),
+              Expanded(
+                  child: CustomTextField(
+                      label: 'Nomor WhatsApp Aktif *',
+                      controller: _whatsappController,
+                      hint: 'Contoh: 081234567890',
+                      keyboardType: TextInputType.phone)),
               const SizedBox(width: 12),
-              Expanded(child: CustomTextField(label: 'Email Pemulihan Akun (Opsional)', controller: _emailController, hint: 'nama@email.com')),
+              Expanded(
+                  child: CustomTextField(
+                      label: 'Email Pemulihan Akun (Opsional)',
+                      controller: _emailController,
+                      hint: 'nama@email.com')),
             ],
           ),
           const SizedBox(height: 18),
@@ -485,24 +594,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 color: AppColors.background,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: _fileUploaded ? AppColors.accentGreen : AppColors.border,
+                    color: _fileUploaded
+                        ? AppColors.accentGreen
+                        : AppColors.border,
                     style: BorderStyle.solid),
               ),
               child: Column(
                 children: [
                   Icon(
-                      _fileUploaded ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                      color: _fileUploaded ? AppColors.accentGreen : AppColors.primary,
+                      _fileUploaded
+                          ? Icons.check_circle_rounded
+                          : Icons.upload_file_rounded,
+                      color: _fileUploaded
+                          ? AppColors.accentGreen
+                          : AppColors.primary,
                       size: 28),
                   const SizedBox(height: 8),
                   Text(
                       _fileUploaded
                           ? 'Berkas berhasil dipilih (simulasi)'
                           : 'Klik untuk pilih berkas KTP dari komputer lokal',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  const Text('Berkas disimpan secara lokal, tidak dikirim ke internet.',
-                      style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  const Text(
+                      'Berkas disimpan secara lokal, tidak dikirim ke internet.',
+                      style:
+                          TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 ],
               ),
             ),
@@ -519,17 +637,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           Row(
             children: const [
-              Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.primary),
+              Icon(Icons.lock_outline_rounded,
+                  size: 18, color: AppColors.primary),
               SizedBox(width: 8),
               Text('4. Kredensial Masuk SIRELA Desktop',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ],
           ),
           const SizedBox(height: 4),
-          const Text('Gunakan username dan kata sandi ini untuk login pada komputer cabang bimbel.',
+          const Text(
+              'Gunakan username dan kata sandi ini untuk login pada komputer cabang bimbel.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 14),
-          CustomTextField(label: 'Username Pengguna *', controller: _usernameController, hint: 'relawan.fauzi', prefixIcon: const Icon(Icons.alternate_email, size: 18)),
+          CustomTextField(
+              label: 'Username Pengguna *',
+              controller: _usernameController,
+              hint: 'relawan.fauzi',
+              prefixIcon: const Icon(Icons.alternate_email, size: 18)),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -558,19 +682,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Checkbox(value: _pakta, onChanged: (v) => setState(() => _pakta = v ?? false)),
+              Checkbox(
+                  value: _pakta,
+                  onChanged: (v) => setState(() => _pakta = v ?? false)),
               const Expanded(
                 child: Text(
                   'Pakta Komitmen Pengabdian dan Perlindungan Anak Dhuafa — saya menyatakan data yang '
                   'saya masukkan benar, dan bersedia menjaga etika mengajar ramah anak sesuai ketentuan SIRELA.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      height: 1.4),
                 ),
               ),
             ],
           ),
           if (_errorText != null) ...[
             const SizedBox(height: 8),
-            Text(_errorText!, style: const TextStyle(color: AppColors.accentRed, fontSize: 12)),
+            Text(_errorText!,
+                style:
+                    const TextStyle(color: AppColors.accentRed, fontSize: 12)),
           ],
         ],
       ),
@@ -584,18 +715,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           Row(
             children: const [
-              Icon(Icons.verified_user_outlined, size: 18, color: AppColors.accentOrange),
+              Icon(Icons.verified_user_outlined,
+                  size: 18, color: AppColors.accentOrange),
               SizedBox(width: 8),
               Expanded(
                 child: Text('Alur Verifikasi Akun',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ],
           ),
           const SizedBox(height: 8),
           const Text(
             'Sesuai SOP perlindungan anak, data relawan yang didaftarkan akan berstatus:',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+            style: TextStyle(
+                fontSize: 12, color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 10),
           Container(
@@ -605,12 +739,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Text('STATUS AWAL: Menunggu Verifikasi KTP',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.accentOrange)),
+                style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accentOrange)),
           ),
           const SizedBox(height: 14),
-          _infoPoint('Akun dapat langsung login ke SIRELA untuk melengkapi profil & modul ajar.'),
-          _infoPoint('Koordinator Wilayah memeriksa keabsahan KTP relawan dalam waktu maksimal 1x24 jam kerja.'),
-          _infoPoint('Setelah disetujui, jadwal mengajar di kelas bimbingan gratis dapat dialokasikan.'),
+          _infoPoint(
+              'Akun dapat langsung login ke SIRELA untuk melengkapi profil & modul ajar.'),
+          _infoPoint(
+              'Koordinator Wilayah memeriksa keabsahan KTP relawan dalam waktu maksimal 1x24 jam kerja.'),
+          _infoPoint(
+              'Setelah disetujui, jadwal mengajar di kelas bimbingan gratis dapat dialokasikan.'),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 10),
@@ -640,10 +780,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 3),
-            child: Icon(Icons.check_circle, size: 14, color: AppColors.accentGreen),
+            child: Icon(Icons.check_circle,
+                size: 14, color: AppColors.accentGreen),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4))),
+          Expanded(
+              child: Text(text,
+                  style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary,
+                      height: 1.4))),
         ],
       ),
     );

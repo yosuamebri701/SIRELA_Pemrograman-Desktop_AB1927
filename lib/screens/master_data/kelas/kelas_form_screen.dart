@@ -84,7 +84,7 @@ class _KelasFormScreenState extends State<KelasFormScreen> {
                   hint: 'Contoh: Kelas 3-4 SD',
                 ),
                 const SizedBox(height: 12),
-                const Text('Relawan Pengajar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                const Text('Wali Kelas', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   initialValue: relawanList.any((r) => r.id == _relawanId) ? _relawanId : null,

@@ -24,7 +24,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 13, color: Colors.white70),
+              // const Icon(Icons.wifi_off_rounded, size: 13, color: Colors.white70),
               const SizedBox(width: 6),
               const Spacer(),
               const Text('SIRELA Desktop — v1.0.0',
@@ -62,21 +62,21 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.accentGreen.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: const [
-                    Icon(Icons.check_circle, size: 13, color: AppColors.accentGreen),
-                    SizedBox(width: 5),
-                    Text('Tersimpan Lokal',
-                        style: TextStyle(fontSize: 11, color: AppColors.accentGreen, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
+              // Container(
+              //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              //   decoration: BoxDecoration(
+              //     color: AppColors.accentGreen.withValues(alpha: 0.1),
+              //     borderRadius: BorderRadius.circular(20),
+              //   ),
+              //   child: Row(
+              //     children: const [
+              //       Icon(Icons.check_circle, size: 13, color: AppColors.accentGreen),
+              //       SizedBox(width: 5),
+              //       Text('Tersimpan Lokal',
+              //           style: TextStyle(fontSize: 11, color: AppColors.accentGreen, fontWeight: FontWeight.w600)),
+              //     ],
+              //   ),
+              // ),
               const SizedBox(width: 12),
               const Icon(Icons.notifications_none_rounded, color: AppColors.textSecondary),
               const SizedBox(width: 14),
@@ -118,8 +118,7 @@ void performLogout(BuildContext context) {
     context: context,
     builder: (_) => AlertDialog(
       title: const Text('Keluar dari Akun'),
-      content: const Text(
-          'Data yang tersimpan di basis data lokal tidak akan hilang. Anda yakin ingin keluar?'),
+      content: const Text('Apakah Anda yakin ingin keluar?'),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Batal')),
         ElevatedButton(

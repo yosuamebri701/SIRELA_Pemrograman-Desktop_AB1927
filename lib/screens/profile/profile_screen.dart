@@ -46,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         const Text(
-          'Kelola informasi biodata relawan, preferensi penugasan mengajar, hak akses lokal SQLite, dan sesi masuk perangkat desktop ini.',
+          'Kelola informasi biodata relawan, preferensi penugasan mengajar, dan sesi masuk perangkat desktop ini.',
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 14),
@@ -54,7 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           spacing: 8,
           children: [
             _badge('AKUN TERVERIFIKASI (KTP VALID)', AppColors.accentGreen, Icons.verified_rounded),
-            _badge('SESI AKTIF OFFLINE (LOKAL)', AppColors.primary, Icons.wifi_off_rounded),
+            // _badge('SESI AKTIF OFFLINE (LOKAL)', AppColors.primary, Icons.wifi_off_rounded),
           ],
         ),
         const SizedBox(height: 16),
@@ -74,7 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             indicatorColor: AppColors.primary,
             tabs: const [
               Tab(text: 'Informasi Pribadi & Kontak'),
-              Tab(text: 'Hak Akses & Penugasan'),
+              // Tab(text: 'Hak Akses & Penugasan'),
               Tab(text: 'Kredensial & Keamanan Sandi'),
               Tab(text: 'Riwayat Sesi & Log Aktivitas'),
             ],
@@ -87,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             controller: _tabController,
             children: [
               _buildInfoTab(),
-              _buildAccessTab(),
+              // _buildAccessTab(),
               _buildSecurityTab(),
               _buildLogTab(),
             ],
@@ -313,85 +313,85 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Widget _buildAccessTab() {
-    final permissions = [
-      'Akses Penuh Modul Relawan & Penjadwalan',
-      'Input, Koreksi, & Validasi Presensi Kelas',
-      'Kelola Master Siswa & Pembagian Rombel',
-      'Ekspor Laporan PDF/Excel & Cadangan SQLite',
-    ];
-    return SingleChildScrollView(
-      child: _card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionTitle(Icons.admin_panel_settings_outlined, 'Hak Akses & Wewenang',
-                'Tingkatan otorisasi sistem offline SIRELA untuk peran Anda saat ini.'),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('Peran Akses Utama', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text('Level 2 (Penuh)',
-                        style: TextStyle(fontSize: 11, color: AppColors.accentGreen, fontWeight: FontWeight.w600)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('IZIN SISTEM YANG DIBERIKAN:',
-                style: TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            ...permissions.map((p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.check_circle, size: 16, color: AppColors.accentGreen),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(p, style: const TextStyle(fontSize: 12.5))),
-                    ],
-                  ),
-                )),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accentOrange.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline_rounded, size: 16, color: AppColors.accentOrange),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Batasan Otoritas: Memerlukan validasi dan konfirmasi PIN Bendahara untuk menyetujui mutasi pengeluaran dana > Rp 500.000.',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildAccessTab() {
+  //   final permissions = [
+  //     'Akses Penuh Modul Relawan & Penjadwalan',
+  //     'Input, Koreksi, & Validasi Presensi Kelas',
+  //     'Kelola Master Siswa & Pembagian Rombel',
+  //     'Ekspor Laporan PDF/Excel & Cadangan SQLite',
+  //   ];
+  //   return SingleChildScrollView(
+  //     child: _card(
+  //       child: Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           _sectionTitle(Icons.admin_panel_settings_outlined, 'Hak Akses & Wewenang',
+  //               'Tingkatan otorisasi sistem offline SIRELA untuk peran Anda saat ini.'),
+  //           const SizedBox(height: 14),
+  //           Container(
+  //             padding: const EdgeInsets.all(12),
+  //             decoration: BoxDecoration(
+  //               color: AppColors.background,
+  //               borderRadius: BorderRadius.circular(10),
+  //             ),
+  //             child: Row(
+  //               children: [
+  //                 const Expanded(
+  //                   child: Text('Peran Akses Utama', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+  //                 ),
+  //                 Container(
+  //                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+  //                   decoration: BoxDecoration(
+  //                     color: AppColors.accentGreen.withValues(alpha: 0.12),
+  //                     borderRadius: BorderRadius.circular(20),
+  //                   ),
+  //                   child: const Text('Level 2 (Penuh)',
+  //                       style: TextStyle(fontSize: 11, color: AppColors.accentGreen, fontWeight: FontWeight.w600)),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           const SizedBox(height: 14),
+  //           const Text('IZIN SISTEM YANG DIBERIKAN:',
+  //               style: TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+  //           const SizedBox(height: 8),
+  //           ...permissions.map((p) => Padding(
+  //                 padding: const EdgeInsets.only(bottom: 10),
+  //                 child: Row(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     const Icon(Icons.check_circle, size: 16, color: AppColors.accentGreen),
+  //                     const SizedBox(width: 8),
+  //                     Expanded(child: Text(p, style: const TextStyle(fontSize: 12.5))),
+  //                   ],
+  //                 ),
+  //               )),
+  //           const SizedBox(height: 10),
+  //           Container(
+  //             padding: const EdgeInsets.all(12),
+  //             decoration: BoxDecoration(
+  //               color: AppColors.accentOrange.withValues(alpha: 0.08),
+  //               borderRadius: BorderRadius.circular(10),
+  //             ),
+  //             child: const Row(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Icon(Icons.info_outline_rounded, size: 16, color: AppColors.accentOrange),
+  //                 SizedBox(width: 8),
+  //                 Expanded(
+  //                   child: Text(
+  //                     'Batasan Otoritas: Memerlukan validasi dan konfirmasi PIN Bendahara untuk menyetujui mutasi pengeluaran dana > Rp 500.000.',
+  //                     style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildSecurityTab() {
     return SingleChildScrollView(
