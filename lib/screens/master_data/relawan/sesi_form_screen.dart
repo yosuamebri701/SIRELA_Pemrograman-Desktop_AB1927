@@ -69,7 +69,8 @@ class _SesiFormScreenState extends State<SesiFormScreen> {
     }
 
     final baru = SesiModel(
-      id: widget.existing?.id ?? 'SES-${DateTime.now().millisecondsSinceEpoch}',
+      id: widget.existing?.id ??
+          AppData.instance.nextId('SES-', AppData.instance.sesiList.map((s) => s.id), pad: 2),
       relawanId: _relawanId!,
       kelasId: _kelasId!,
       hari: _hari,

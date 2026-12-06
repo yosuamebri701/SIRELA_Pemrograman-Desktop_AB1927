@@ -82,7 +82,7 @@ class _DonasiFormScreenState extends State<DonasiFormScreen> {
       data.updateDonasi(widget.existing!);
     } else {
       data.addDonasi(DonasiModel(
-        id: 'DON-${DateTime.now().millisecondsSinceEpoch}',
+        id: data.nextId('DON-', data.donasiList.map((d) => d.id)),
         donatur: _donaturController.text.trim(),
         jenis: _jenis,
         nominal: isTunai ? nilai : 0,

@@ -274,6 +274,44 @@ class AppData extends ChangeNotifier {
     return ids;
   }
 
+  /// Mengganti kata sandi akun yang sedang login.
+  /// Mengembalikan pesan error, atau null kalau berhasil.
+  String? changePassword({
+    required String lama,
+    required String baru,
+    required String ulangi,
+  }) {
+    final user = currentUser;
+    if (user == null) return 'Tidak ada akun yang sedang login.';
+    if (lama != user.password) return 'Kata sandi lama salah.';
+    if (baru.length < 8) return 'Kata sandi baru minimal 8 karakter.';
+    if (baru != ulangi) return 'Konfirmasi kata sandi tidak sesuai.';
+    if (baru == lama) return 'Kata sandi baru harus berbeda dari yang lama.';
+
+    final updated = UserModel(
+      id: user.id,
+      username: user.username,
+      password: baru,
+      namaLengkap: user.namaLengkap,
+      role: user.role,
+      nik: user.nik,
+      jenisKelamin: user.jenisKelamin,
+      tempatLahir: user.tempatLahir,
+      tanggalLahir: user.tanggalLahir,
+      alamat: user.alamat,
+      noWhatsapp: user.noWhatsapp,
+      email: user.email,
+      tanggalBergabung: user.tanggalBergabung,
+      terverifikasi: user.terverifikasi,
+    );
+    final idx = _accounts.indexWhere((a) => a.id == user.id);
+    if (idx != -1) _accounts[idx] = updated;
+    currentUser = updated;
+    notifyListeners();
+    _db.updateUserPassword(user.id, baru);
+    return null;
+  }
+
   /// Dipanggil saat Koordinator menyetujui/menolak KTP relawan, supaya
   /// status akun loginnya (kalau ada) ikut berubah.
   void setUserVerified(String id, bool terverifikasi) {
@@ -392,6 +430,43 @@ class AppData extends ChangeNotifier {
         .where((d) => d.terverifikasi && d.isTunai && d.tanggal.startsWith(bulan))
         .fold<int>(0, (a, d) => a + d.nominal);
   }
+
+    /// Membuat ID akun berurutan per peran: BEN-02, REL-KOOR-02, REL-AJR-09, dst.
+  String generateUserId(UserRole role) {
+    final prefix = role == UserRole.bendahara
+        ? 'BEN-'
+        : role == UserRole.koordinator
+            ? 'REL-KOOR-'
+            : 'REL-AJR-';
+    var maks = 0;
+    final semuaId = [
+      ..._accounts.map((a) => a.id),
+      ...relawanList.map((r) => r.id),
+    ];
+    for (final id in semuaId) {
+      if (!id.startsWith(prefix)) continue;
+      final n = int.tryParse(id.substring(prefix.length)) ?? 0;
+      if (n > maks) maks = n;
+    }
+    return '$prefix${(maks + 1).toString().padLeft(2, '0')}';
+  }
+
+    /// ID berurutan generik, contoh: nextId('DON-', ids, pad: 3) -> DON-009.
+  /// ID lama berbentuk timestamp (angka sangat panjang) diabaikan.
+  String nextId(String prefix, Iterable<String> idAda, {int pad = 3}) {
+    var maks = 0;
+    for (final id in idAda) {
+      if (!id.startsWith(prefix)) continue;
+      final akhiran = id.substring(prefix.length);
+      if (akhiran.length > 6) continue;
+      final n = int.tryParse(akhiran) ?? 0;
+      if (n > maks) maks = n;
+    }
+    return '$prefix${(maks + 1).toString().padLeft(pad, '0')}';
+  }
+
+  /// ID relawan baru yang ditambahkan Koordinator: REL-AJR-09, dst.
+  String generateRelawanId() => generateUserId(UserRole.relawan);
 
   String relawanNamaById(String id) {
     final match = relawanList.where((r) => r.id == id);

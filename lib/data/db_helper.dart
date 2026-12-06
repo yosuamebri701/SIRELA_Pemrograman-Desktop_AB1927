@@ -576,6 +576,13 @@ class DbHelper {
     });
   }
 
+  Future<void> updateUserPassword(String id, String password) {
+    return _write(
+      'UPDATE users SET password = :p WHERE id = :id',
+      {'id': id, 'p': password},
+    );
+  }
+
   // ---------------- STATUS VERIFIKASI AKUN ----------------
   Future<void> updateUserVerifikasi(String id, bool terverifikasi) {
     return _write(

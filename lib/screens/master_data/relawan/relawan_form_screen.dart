@@ -78,7 +78,7 @@ class _RelawanFormScreenState extends State<RelawanFormScreen> {
     } else {
       // Relawan baru selalu mulai dari "Menunggu verifikasi KTP" dan belum aktif.
       data.addRelawan(RelawanModel(
-        id: 'REL-${DateTime.now().millisecondsSinceEpoch}',
+        id: data.generateRelawanId(),
         nama: _namaController.text.trim(),
         nik: _nikController.text.trim(),
         jenisKelamin: _jenisKelamin,

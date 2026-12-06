@@ -115,7 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    final newId = 'REL-${DateTime.now().millisecondsSinceEpoch}';
+    final newId = AppData.instance.generateUserId(_selectedRole);
 
     AppData.instance.registerAccount(
       UserModel(
@@ -420,11 +420,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.badge_outlined, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
-              Text('2. Identitas Diri & Peminatan Mengajar',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            children: [
+              const Icon(Icons.badge_outlined, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Text(
+                  _selectedRole == UserRole.relawan
+                      ? '2. Identitas Diri & Peminatan Mengajar'
+                      : '2. Identitas Diri',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ],
           ),
           const SizedBox(height: 14),
@@ -484,27 +487,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _alamatController,
               hint:
                   'Contoh: Jl. Sukamaju No. 14, RT 03/RW 05, Kec. Babakan Ciparay, Bandung'),
-          const SizedBox(height: 14),
-          const Text(
-              'Peminatan Mata Pelajaran Bimbel (Bisa pilih lebih dari satu)',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _mapelOptions.map((m) {
-              final selected = _peminatan.contains(m);
-              return FilterChip(
-                label: Text(m, style: const TextStyle(fontSize: 12)),
-                selected: selected,
-                onSelected: (v) => setState(
-                    () => v ? _peminatan.add(m) : _peminatan.remove(m)),
-                selectedColor: AppColors.primaryLight,
-                checkmarkColor: AppColors.primary,
-                backgroundColor: AppColors.background,
-              );
-            }).toList(),
-          ),
+          // Peminatan mapel hanya relevan untuk Relawan Pengajar.
+          if (_selectedRole == UserRole.relawan) ...[
+            const SizedBox(height: 14),
+            const Text(
+                'Peminatan Mata Pelajaran Bimbel (Bisa pilih lebih dari satu)',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _mapelOptions.map((m) {
+                final selected = _peminatan.contains(m);
+                return FilterChip(
+                  label: Text(m, style: const TextStyle(fontSize: 12)),
+                  selected: selected,
+                  onSelected: (v) => setState(
+                      () => v ? _peminatan.add(m) : _peminatan.remove(m)),
+                  selectedColor: AppColors.primaryLight,
+                  checkmarkColor: AppColors.primary,
+                  backgroundColor: AppColors.background,
+                );
+              }).toList(),
+            ),
+          ],
         ],
       ),
     );

@@ -42,7 +42,7 @@ class _KelasFormScreenState extends State<KelasFormScreen> {
       data.updateKelas(widget.existing!);
     } else {
       data.addKelas(KelasModel(
-        id: 'KLS-${(data.kelasList.length + 1).toString().padLeft(2, '0')}',
+        id: data.nextId('KLS-', data.kelasList.map((k) => k.id), pad: 2),
         namaKelas: _namaController.text.trim(),
         mapel: _mapelController.text.trim(),
         tingkat: _tingkatController.text.trim(),

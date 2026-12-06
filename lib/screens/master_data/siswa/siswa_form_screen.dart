@@ -51,7 +51,7 @@ class _SiswaFormScreenState extends State<SiswaFormScreen> {
       data.updateSiswa(widget.existing!);
     } else {
       data.addSiswa(SiswaModel(
-        id: 'SIS-${(data.siswaList.length + 1).toString().padLeft(3, '0')}',
+        id: data.nextId('SIS-', data.siswaList.map((s) => s.id)),
         nama: _namaController.text.trim(),
         nis: _nisController.text.trim(),
         jenisKelamin: _jenisKelamin,

@@ -401,8 +401,8 @@ class _ProfileScreenState extends State<ProfileScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _sectionTitle(Icons.password_rounded, 'Ubah Sandi Kredensial Lokal',
-                    'Autentikasi akun aman di basis data SQLite luring.'),
+                _sectionTitle(Icons.password_rounded, 'Ubah Kata Sandi',
+                    'Silahkan lengkapi form di bawah ini untuk mengubah kata sandi.'),
                 const SizedBox(height: 14),
                 CustomTextField(label: 'Kata Sandi Lama', controller: _oldPassController, obscureText: true),
                 const SizedBox(height: 12),
@@ -424,12 +424,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Kata sandi berhasil diperbarui (simulasi).')),
+                      final error = AppData.instance.changePassword(
+                        lama: _oldPassController.text,
+                        baru: _newPassController.text,
+                        ulangi: _confirmPassController.text,
                       );
-                      _oldPassController.clear();
-                      _newPassController.clear();
-                      _confirmPassController.clear();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(error ?? 'Kata sandi berhasil diperbarui.')),
+                      );
+                      if (error == null) {
+                        _oldPassController.clear();
+                        _newPassController.clear();
+                        _confirmPassController.clear();
+                      }
                     },
                     icon: const Icon(Icons.lock_reset_rounded, size: 18),
                     label: const Text('Perbarui Kata Sandi'),
